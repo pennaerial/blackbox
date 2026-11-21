@@ -1,0 +1,17 @@
+# PennAiR black box IMU mounting calibration, written by the logger.
+# Means and standard deviations of the raw IMU axes in each still pose.
+# The ground station works out the mount rotation from the two poses.
+t_ms,2133926
+log,none
+level_samples,60
+level_acc_g,0.06334,1.02062,0.00397
+level_acc_sd_g,0.00048,0.00044,0.00041
+level_gyro_dps,-0.2928,-0.1700,0.1355
+level_gyro_sd_dps,0.0209,0.0216,0.0213
+pitch_samples,60
+pitch_acc_g,-0.15992,0.96310,0.31254
+pitch_acc_sd_g,0.01409,0.01198,0.00675
+pitch_gyro_dps,-0.2225,-0.2081,0.7268
+pitch_gyro_sd_dps,1.1986,0.5128,2.0053
+# IMU position from the CG: x forward, y toward the left wing, z up.
+r_imu_from_cg_cm,0.00,0.00,0.00

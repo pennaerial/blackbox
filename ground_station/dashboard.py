@@ -14,9 +14,9 @@ Run from ground_station/:
                                       (through the SiK telemetry radio instead of USB)
        uv run dashboard.py --replay log_007.csv [--speed 2] [--cal cal_002.txt]
                                       (play back an SD card log; bare names are looked up in
-                                       data/logs/, and --replay with no name plays the newest log
-                                       there. --cal draws the aircraft using that IMU mounting
-                                       calibration; bare names are looked up in data/cal_files/)
+                                       testing/flight/<date>/data/, and --replay with no name plays
+                                       the newest log there. --cal draws the aircraft using that
+                                       IMU mounting calibration, looked up the same way)
 
 The logger does not log at power-on. Over WiFi, "Start new log" closes the open log and starts the
 next log_NNN.csv; press it again to throw away a false start. Closing this window or losing the
@@ -62,9 +62,9 @@ from pyqtgraph.Qt import QtCore, QtWidgets
 # ======================= Settings =======================
 PORT = None            # None = auto-detect (or pass as command-line argument)
 BAUD = 115200          # USB console baud (ESP-IDF default); the radio uses 57600 via --baud
-DATA_DIR = Path(__file__).parent / "data"
-LOG_DIR = DATA_DIR / "logs"        # where --replay looks for SD card logs
-CAL_DIR = DATA_DIR / "cal_files"   # where --cal looks for cal_NNN.txt files
+# Logs and cal_NNN.txt files copied off the SD card go in testing/flight/<YYYY-MM-DD>/data/;
+# --replay and --cal look up bare names there.
+FLIGHT_DIR = Path(__file__).resolve().parent.parent / "testing" / "flight"
 HISTORY_S = 20         # seconds of history shown in the plots
 PLOT_AXIS_W = 64       # y-axis width (px) shared by all plots so their time axes line up
 BUF_N = 3000           # samples kept in memory
@@ -81,14 +81,14 @@ PATH_STEP_M = 0.5       # store a path point after moving this far (m)
 PATH_MAX_POINTS = 20000  # halve the stored path when it grows past this
 PATH_PLANE_SCALE = 2.0  # size of the plane marker on the path (about 7 m wingspan)
 
-# WiFi link to the logger (see telem_v1/main/wifilink.h)
+# WiFi link to the logger (see firmware/main/wifilink.h)
 WIFI_HOST = "192.168.4.1"   # the logger's address on its own network
 WIFI_PORT = 3333            # WIFI_LINK_PORT
 WIFI_SSID = "blackbox"      # WIFI_LINK_SSID, shown as a hint while not connected
 LINK_SILENT_S = 5.0         # reconnect if nothing arrives for this long (status comes every 1 s)
 STATUS_STALE_S = 3.0        # logger status older than this is shown as unknown
 
-# IMU mounting calibration checks (the wizard warns; it does not block)
+# IMU mounting calibration checks: stillness only warns; too small a nose-up angle blocks saving
 CAL_STILL_GYRO_SD = 1.0     # deg/s: more spread than this in a pose means the aircraft moved
 CAL_STILL_ACC_SD = 0.02     # g
 CAL_MIN_PITCH_DEG = 15.0    # the nose-up pose must differ from level by at least this
@@ -134,7 +134,8 @@ CAL_HIGH_GAIN = 1.24     # reference/measured ratio above the last table point
 # on the ESP32.
 VOLTAGE_DIVIDER_RATIO = 10.11
 # Current re-fit on the ESP32 against an inline power meter (log_018 + bench video,
-# 2026-11-14): 2.443 V signal at the 48 A full-throttle plateau. Old value was 36.364.
+# 2026-11-14): 2.443 V signal at the 48 A full-throttle plateau. See
+# records/battery-power-calibration.md.
 CURRENT_AMPS_PER_VOLT = 19.65
 # Idle sits at 142 mV (ADC floor); 95% of idle samples in log_018 were <= ~150 mV.
 # Signals at or below this read 0 A, so real currents under ~3 A also read 0.
@@ -424,19 +425,34 @@ def find_port(arg=None):
     sys.exit(1)
 
 
-def find_log(name):
-    """A path as given, else the name inside LOG_DIR; no name means the newest log there."""
-    if not name:
-        logs = sorted(LOG_DIR.glob("*.csv"), key=lambda p: p.stat().st_mtime)
-        if not logs:
-            sys.exit(f"No .csv logs in {LOG_DIR}")
-        return logs[-1]
+def data_dirs():
+    """Each test day's data/ folder, oldest day first (the ISO date folder names sort by date)."""
+    return sorted(FLIGHT_DIR.glob("*/data"))
+
+
+def find_data_file(name, kind):
+    """A path as given, else that name in a test day's data/ folder, the newest day if several
+    have it (log_001.csv recurs every day: pass the path to pick an older one)."""
     path = Path(name)
-    if not path.exists() and (LOG_DIR / path).exists():
-        path = LOG_DIR / path
-    if not path.exists():
-        sys.exit(f"Log not found: {name} (also looked in {LOG_DIR})")
-    return path
+    if path.exists():
+        return path
+    found = [d / path for d in data_dirs() if (d / path).exists()]
+    if not found:
+        sys.exit(f"{kind} not found: {name} (also looked in {FLIGHT_DIR}/<date>/data/)")
+    if len(found) > 1:
+        print(f"{name} is in {len(found)} test days; using {found[-1]}")
+    return found[-1]
+
+
+def find_log(name):
+    """A path or bare name (see find_data_file); no name means the newest log of the newest day."""
+    if name:
+        return find_data_file(name, "Log")
+    for d in reversed(data_dirs()):
+        logs = sorted(d.glob("*.csv"), key=lambda p: p.stat().st_mtime)
+        if logs:
+            return logs[-1]
+    sys.exit(f"No .csv logs in {FLIGHT_DIR}/<date>/data/")
 
 
 class Replay:
@@ -770,7 +786,7 @@ class CalWizard(QtWidgets.QDialog):
                 f"Saved as {parts[1]} on the logger's SD card.\n\n"
                 f"IMU mounting:\n{describe_mount(R)}\n\n"
                 "The dashboard now draws the aircraft using this calibration. For post-flight "
-                f"analysis, copy {parts[1]} off the card into data/cal_files/.")
+                f"analysis, copy {parts[1]} off the card into testing/flight/<date>/data/.")
             self.dash.apply_rotation(R)
             self.go(self.stack.count() - 1)
         elif kind == "ERR":
@@ -1468,36 +1484,38 @@ def main():
     ap.add_argument("--baud", type=int, default=BAUD,
                     help=f"serial baud (default {BAUD} for USB; 57600 for the SiK radio)")
     ap.add_argument("--replay", nargs="?", const="", metavar="CSV",
-                    help="play back an SD card log; a bare name is looked up in data/logs/, "
-                         "no name plays the newest log there")
+                    help="play back an SD card log; a bare name is looked up in "
+                         "testing/flight/<date>/data/, no name plays the newest log there")
     ap.add_argument("--speed", type=float, default=1.0, help="replay speed multiplier (default 1)")
     ap.add_argument("--wifi", nargs="?", const=WIFI_HOST, metavar="HOST",
                     help=f'connect over the logger\'s WiFi (join "{WIFI_SSID}" first; '
                          f"default address {WIFI_HOST}), with logging and calibration controls")
     ap.add_argument("--cal", metavar="TXT",
                     help="a cal_NNN.txt from the SD card (bare names are looked up in "
-                         "data/cal_files/): "
+                         "testing/flight/<date>/data/): "
                          "draw the aircraft using that IMU mounting calibration")
     args = ap.parse_args()
     if args.wifi and (args.replay is not None or args.port):
         sys.exit("--wifi cannot be combined with a serial port or --replay")
 
+    replay = log_path = None
+    if args.replay is not None:
+        log_path = find_log(args.replay)
+        replay = Replay(log_path, args.speed)
+        if not replay.rows:
+            sys.exit(f"No data rows in {replay.name}")
+
     R = None
     if args.cal:
-        path = Path(args.cal)
-        if not path.exists() and (CAL_DIR / path).exists():
-            path = CAL_DIR / path
+        # A bare name is taken from the replayed log's own test day first, so a later day's
+        # file of the same name is never used by mistake.
+        same_day = log_path.parent / args.cal if log_path else None
+        path = same_day if same_day and same_day.exists() else find_data_file(args.cal, "Calibration")
         try:
             R = rotation_from_cal_file(path)
         except (OSError, KeyError, ValueError) as e:
             sys.exit(f"Cannot use calibration {args.cal}: {e}")
         print(f"Using IMU mounting from {path.name}:\n{describe_mount(R)}")
-
-    replay = None
-    if args.replay is not None:
-        replay = Replay(find_log(args.replay), args.speed)
-        if not replay.rows:
-            sys.exit(f"No data rows in {replay.name}")
 
     pg.setConfigOptions(antialias=True)
     # Two 3D views (Live and 3D path) need one shared GL context, or their shaders fail to draw.

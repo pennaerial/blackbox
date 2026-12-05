@@ -13,9 +13,10 @@ Run from ground_station/:
        uv run dashboard.py COM7 --baud 57600
                                       (through the SiK telemetry radio instead of USB)
        uv run dashboard.py --replay log_007.csv [--speed 2] [--cal cal_002.txt]
-                                      (play back an SD card log; bare names are looked up in logs/,
-                                       and --replay with no name plays the newest log there.
-                                       --cal draws the aircraft using that IMU mounting calibration)
+                                      (play back an SD card log; bare names are looked up in
+                                       data/logs/, and --replay with no name plays the newest log
+                                       there. --cal draws the aircraft using that IMU mounting
+                                       calibration; bare names are looked up in data/cal_files/)
 
 The logger does not log at power-on. Over WiFi, "Start new log" closes the open log and starts the
 next log_NNN.csv; press it again to throw away a false start. Closing this window or losing the
@@ -61,7 +62,9 @@ from pyqtgraph.Qt import QtCore, QtWidgets
 # ======================= Settings =======================
 PORT = None            # None = auto-detect (or pass as command-line argument)
 BAUD = 115200          # USB console baud (ESP-IDF default); the radio uses 57600 via --baud
-LOG_DIR = Path(__file__).parent / "logs"   # where --replay looks for SD card logs
+DATA_DIR = Path(__file__).parent / "data"
+LOG_DIR = DATA_DIR / "logs"        # where --replay looks for SD card logs
+CAL_DIR = DATA_DIR / "cal_files"   # where --cal looks for cal_NNN.txt files
 HISTORY_S = 20         # seconds of history shown in the plots
 PLOT_AXIS_W = 64       # y-axis width (px) shared by all plots so their time axes line up
 BUF_N = 3000           # samples kept in memory
@@ -767,7 +770,7 @@ class CalWizard(QtWidgets.QDialog):
                 f"Saved as {parts[1]} on the logger's SD card.\n\n"
                 f"IMU mounting:\n{describe_mount(R)}\n\n"
                 "The dashboard now draws the aircraft using this calibration. For post-flight "
-                f"analysis, copy {parts[1]} off the card along with the logs.")
+                f"analysis, copy {parts[1]} off the card into data/cal_files/.")
             self.dash.apply_rotation(R)
             self.go(self.stack.count() - 1)
         elif kind == "ERR":
@@ -1465,14 +1468,15 @@ def main():
     ap.add_argument("--baud", type=int, default=BAUD,
                     help=f"serial baud (default {BAUD} for USB; 57600 for the SiK radio)")
     ap.add_argument("--replay", nargs="?", const="", metavar="CSV",
-                    help="play back an SD card log; a bare name is looked up in logs/, "
+                    help="play back an SD card log; a bare name is looked up in data/logs/, "
                          "no name plays the newest log there")
     ap.add_argument("--speed", type=float, default=1.0, help="replay speed multiplier (default 1)")
     ap.add_argument("--wifi", nargs="?", const=WIFI_HOST, metavar="HOST",
                     help=f'connect over the logger\'s WiFi (join "{WIFI_SSID}" first; '
                          f"default address {WIFI_HOST}), with logging and calibration controls")
     ap.add_argument("--cal", metavar="TXT",
-                    help="a cal_NNN.txt from the SD card (bare names are looked up in logs/): "
+                    help="a cal_NNN.txt from the SD card (bare names are looked up in "
+                         "data/cal_files/): "
                          "draw the aircraft using that IMU mounting calibration")
     args = ap.parse_args()
     if args.wifi and (args.replay is not None or args.port):
@@ -1481,8 +1485,8 @@ def main():
     R = None
     if args.cal:
         path = Path(args.cal)
-        if not path.exists() and (LOG_DIR / path).exists():
-            path = LOG_DIR / path
+        if not path.exists() and (CAL_DIR / path).exists():
+            path = CAL_DIR / path
         try:
             R = rotation_from_cal_file(path)
         except (OSError, KeyError, ValueError) as e:

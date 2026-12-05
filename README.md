@@ -13,6 +13,7 @@ replays logs from the SD card, and does all the calibration.
 | [`ground_station/`](ground_station/) | `dashboard.py`, the live and replay dashboard, and `radio_settings.py`. |
 | [`testing/flight/`](testing/flight/) | One folder per flight test day: `post-flight.md`, and the logs and IMU calibrations from the SD card in `data/`. |
 | [`records/`](records/) | One file per thing this project has settled. |
+| [`flight-data-plan.md`](flight-data-plan.md) | The plan for the next logger: the data it must record, how, and the order of work. |
 
 ## Status
 
@@ -21,6 +22,8 @@ firmware](records/native-esp-idf.md)); in the [2026-11-21 flight
 test](testing/flight/2026-11-21/post-flight.md) the SD card was dislodged in a crash. The telemetry radio is written but not in use
 ([Telemetry radio](records/telemetry-radio.md)). The battery voltage ratio has not been
 re-checked on the ESP32 ([Battery power calibration](records/battery-power-calibration.md)).
+The next logger — an ESP32-S3 with GPS, servo signal taps and fusion on the laptop — is planned
+in [Flight data plan](flight-data-plan.md).
 
 ## Ground station
 

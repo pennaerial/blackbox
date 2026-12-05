@@ -1,0 +1,97 @@
+# Penn AiR baseline .gitattributes — do not edit per-repo.
+# Additions go in standards/.gitattributes so every repository gets them.
+#
+# This makes line endings a property of THE REPOSITORY rather than of each
+# member's git config. Without it the result depends on `core.autocrlf`, which
+# is on by default on Windows and off on macOS — so the same edit produces
+# different bytes depending on who made it. We have both platforms in the club.
+#
+# Two things go wrong, one annoying and one dangerous.
+#
+#   1. A file saved with the other family's endings shows up as a diff of
+#      EVERY line, because every line technically did change. Review becomes
+#      impossible and nobody can see what actually happened.
+#
+#   2. A shell script with CRLF has a shebang of `#!/bin/sh<CR>`, and Unix
+#      goes looking for an interpreter literally named `sh<CR>`:
+#
+#          bad interpreter: /bin/sh^M: no such file or directory
+#
+#      That is `.githooks/pre-commit` and `.githooks/commit-msg` silently
+#      failing to run on every Mac in the club — the size check and the
+#      Agent-model check both stop protecting anything, and nothing says so.
+#
+# Add this before the first commit. Introducing it later renormalises every
+# text file at once, which buries a term of real history under a whitespace
+# diff.
+
+# --- Normalise text to LF in the repository -------------------------------
+# Working copies still get the platform's native endings on checkout; it is
+# only what git stores that is pinned.
+* text=auto
+
+# --- Must be LF, always ---------------------------------------------------
+# Anything a Unix shell or interpreter executes. See note 2 above.
+*.sh            text eol=lf
+*.bash          text eol=lf
+*.py            text eol=lf
+.githooks/*     text eol=lf
+
+# --- Must be CRLF ---------------------------------------------------------
+# PowerShell is Windows-only, and some hosts are unhappy with LF scripts.
+*.ps1           text eol=crlf
+*.psm1          text eol=crlf
+*.cmd           text eol=crlf
+*.bat           text eol=crlf
+
+# --- Explicitly text, so git never guesses wrong --------------------------
+*.md            text
+*.csv           text
+
+# NOT *.dat. The extension is used for both plain-text data and binary logs,
+# and forcing `text` on a binary one corrupts it on checkout -- line-ending
+# conversion rewrites bytes that were never line endings. `* text=auto` above
+# detects it correctly either way, which is the right answer when an extension
+# does not tell you what is inside.
+*.toml          text
+*.json          text
+*.yml           text
+*.yaml          text
+*.tex           text
+*.sty           text
+*.mplstyle      text
+*.svg           text
+*.css           text
+*.js            text
+*.ts            text
+*.astro         text
+
+# --- Binary: never inspected, never converted, never diffed ---------------
+# A converted byte in one of these corrupts the file.
+*.png           binary
+*.jpg           binary
+*.jpeg          binary
+*.gif           binary
+*.webp          binary
+*.ico           binary
+*.pdf           binary
+*.ttf           binary
+*.otf           binary
+*.woff          binary
+*.woff2         binary
+*.docx          binary
+*.xlsx          binary
+*.pptx          binary
+*.zip           binary
+*.7z            binary
+*.mp4           binary
+*.mov           binary
+*.stl           binary
+*.step          binary
+*.stp           binary
+*.sldprt        binary
+*.sldasm        binary
+*.slddrw        binary
+*.slddrt        binary
+*.ulg           binary
+*.bin           binary

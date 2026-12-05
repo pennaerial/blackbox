@@ -1,0 +1,140 @@
+# Penn AiR baseline .gitignore — do not edit per-repo.
+# Additions go in standards/.gitignore so every repo gets them.
+
+# --- Personal / large: the sanctioned place for your own files ---
+# `**/local/*`, and both halves are load-bearing.
+#
+# The `*` is so the folder and its README survive a clone: git will not descend
+# into an ignored *directory*, which would make the negation below unreachable.
+#
+# The `**/` is because **a pattern containing a slash is anchored to the directory
+# holding this file.** `local/*` on its own therefore ignored only the repository
+# root's `local/` and left every `local/` inside a subfolder fully exposed. That is
+# not theoretical: it committed a scratch file from
+# `reg-class-2026-2027/reg-class-optimization/local/` before anyone noticed.
+**/local/*
+!**/local/README.md
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+
+# --- Video: never in git, always Drive ---
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.m4v
+*.webm
+*.wmv
+*.mts
+*.insv
+
+# --- Archives and slide decks: Drive. A deck is a binary that never diffs. ---
+*.zip
+*.7z
+*.rar
+*.pptx
+*.ppt
+*.key
+
+# --- CAD and mesh: Drive ---
+*.sldprt
+*.sldasm
+*.slddrw
+*.f3d
+*.ipt
+*.iam
+*.3dm
+*.catpart
+*.step
+*.stp
+*.iges
+*.igs
+*.stl
+*.3mf
+
+# --- CFD / FEA solutions (very large) ---
+*.cas
+*.cgns
+*.msh
+*.sim
+*.rst
+
+# --- Raw flight logs: Drive. Commit the decoded CSV. ---
+*.ulg
+*.ulog
+*.bin
+*.tlog
+
+# --- LaTeX build artifacts ---
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.bbl
+*.blg
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+.obsidian/workspace.json
+
+# --- Nested team repositories ---
+# A project running parallel teams clones one repository per team into a
+# team-<N>/ folder (repository-layout.md). Each is its own repository, never
+# part of the parent: without this, `git add .` in the parent commits them as
+# embedded repositories. The digit keeps it off any other folder named team-.
+team-[0-9]*/
+
+# ---------------------------------------------------------------
+# Uppercase variants — active rules, kept down here so the lists
+# above stay readable. Git's ignore matching is case-sensitive on
+# macOS and Linux, so these are not redundant there.
+# ---------------------------------------------------------------
+*.MP4
+*.MOV
+*.AVI
+*.MKV
+*.MTS
+*.INSV
+*.SLDPRT
+*.SLDASM
+*.SLDDRW
+*.STEP
+*.STP
+*.IGES
+*.IGS
+*.STL
+*.BIN
+*.ULG
+*.ZIP
+*.7Z
+*.RAR
+*.PPTX
+*.PPT
+
+# ---------------------------------------------------------------
+# Per-repository exceptions — the one editable part of this file.
+# Everything above is canonical; additions go in standards/.gitignore
+# so every repository gets them.
+#
+# A repository may name a single file to let through: its path from
+# the repository root, forward slashes, one per line. Backslashes are
+# escape characters here and match nothing. It goes below the bans
+# because the last matching pattern wins.
+#
+# Put the reason in the commit message. What earns an exception is in
+# git-and-drive.md.
+# ---------------------------------------------------------------

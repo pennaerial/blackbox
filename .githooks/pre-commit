@@ -1,0 +1,33 @@
+#!/bin/sh
+# Delegates to the real hook in standards/.githooks/. That repository is the
+# only place this logic is allowed to live -- write access to it is board
+# owners only, which this repository's is not. Keep this file exactly this
+# thin: standards/.github/workflows/hook-integrity.yml checks it against the
+# canonical stub on every push and reverts anything else, automatically.
+#
+# Installed with:  git config core.hooksPath .githooks
+
+name=$(basename "$0")
+
+for up in .. ../.. ../../.. ../../../..; do
+    hook="$up/standards/.githooks/$name"
+    # Run it with sh, not directly, so it does not depend on the executable bit
+    # of standards' copy -- a file committed from Windows loses that bit. This
+    # file's own bit is unavoidable (git skips a non-executable hook on macOS
+    # and Linux), which is why hook-integrity.yml checks the mode as well.
+    [ -f "$hook" ] && exec sh "$hook" "$@"
+done
+
+cat <<MSG >&2
+
+Commit blocked: standards/.githooks/$name was not found.
+
+This repository's hooks delegate to standards/, which is not cloned as a
+sibling anywhere up to four levels above this repository. Clone it from the
+workspace root (see penn-air/CLAUDE.md):
+
+  gh repo clone pennaerial/standards
+
+then commit again.
+MSG
+exit 1

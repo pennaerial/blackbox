@@ -1,5 +1,5 @@
-#ifndef V1_IMUCAL_H
-#define V1_IMUCAL_H
+#ifndef BLACKBOX_IMUCAL_H
+#define BLACKBOX_IMUCAL_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -37,4 +37,4 @@ void imuCalFormatResult(cal_pose_t pose, char *buf, size_t len);
 bool imuCalFormatFile(char *buf, size_t len, const float r_cm[3], const char *logName,
                       int64_t t_ms);
 
-#endif /* V1_IMUCAL_H */
+#endif /* BLACKBOX_IMUCAL_H */

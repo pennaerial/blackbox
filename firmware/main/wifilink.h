@@ -1,5 +1,5 @@
-#ifndef V1_WIFILINK_H
-#define V1_WIFILINK_H
+#ifndef BLACKBOX_WIFILINK_H
+#define BLACKBOX_WIFILINK_H
 
 #include <stdbool.h>
 
@@ -43,4 +43,4 @@ void wifiLinkSendLine(const char *line);
 // Takes the next command from the laptop, if there is one. Never blocks.
 bool wifiLinkGetCommand(wifi_cmd_t *cmd);
 
-#endif /* V1_WIFILINK_H */
+#endif /* BLACKBOX_WIFILINK_H */

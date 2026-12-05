@@ -1,0 +1,43 @@
+# ESP-IDF build output for this firmware project only. Everything general (Python, OS
+# droppings, *.bin, *.log, local/) is in the repository's canonical .gitignore, copied
+# from standards/; this file holds only what that one does not cover.
+# Git has no inline comments: a pattern line must hold nothing but the pattern.
+
+# Build directory and generated configuration. sdkconfig.defaults is the shared one.
+build/
+sdkconfig
+sdkconfig.old
+
+# Build artefacts, should a tool write one outside build/
+*.o
+*.a
+*.elf
+*.map
+*.exe
+flasher_args.json
+
+# Component manager downloads and locally installed toolchains
+managed_components/
+**/components/.idf/
+.espressif/
+
+# CMake output outside build/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+install_manifest.txt
+CTestTestfile.cmake
+
+# Language-server caches
+.clangd/
+.ccls-cache/
+compile_commands.json
+
+# Editor swap and temporary files not in the canonical list
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+*.user
+*.suo

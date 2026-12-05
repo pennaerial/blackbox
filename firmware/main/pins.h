@@ -1,5 +1,5 @@
-#ifndef V1_PINS_H
-#define V1_PINS_H
+#ifndef BLACKBOX_PINS_H
+#define BLACKBOX_PINS_H
 
 // Every GPIO the logger uses, for the ESP32. Change wiring here only, and check the
 // physical board before changing a pin.
@@ -27,4 +27,4 @@
 #define PIN_RADIO_TX GPIO_NUM_NC // ESP32 TX -> radio RX
 #define PIN_RADIO_RX GPIO_NUM_NC // ESP32 RX <- radio TX
 
-#endif /* V1_PINS_H */
+#endif /* BLACKBOX_PINS_H */

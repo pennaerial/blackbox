@@ -1,5 +1,5 @@
-#ifndef V1_AIRSPEED_H
-#define V1_AIRSPEED_H
+#ifndef BLACKBOX_AIRSPEED_H
+#define BLACKBOX_AIRSPEED_H
 
 #include <stdbool.h>
 #include "driver/i2c_master.h"
@@ -10,4 +10,4 @@ bool airspeedSetup(i2c_master_bus_handle_t bus);
 // dp_pa is not zeroed, filtered or calibrated; the ground station does all of that.
 bool readAirspeed(float *dp_pa, float *temp_c);
 
-#endif /* V1_AIRSPEED_H */
+#endif /* BLACKBOX_AIRSPEED_H */

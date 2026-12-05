@@ -1,5 +1,5 @@
-#ifndef V1_SDCARD_H
-#define V1_SDCARD_H
+#ifndef BLACKBOX_SDCARD_H
+#define BLACKBOX_SDCARD_H
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -22,4 +22,4 @@ bool sdLogLine(const char *line);
 // Returns NULL on success, or a short reason for the laptop.
 const char *sdWriteCalibration(const char *text, char *name, size_t nameLen);
 
-#endif /* V1_SDCARD_H */
+#endif /* BLACKBOX_SDCARD_H */

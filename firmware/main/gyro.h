@@ -1,5 +1,5 @@
-#ifndef V1_GYRO_H
-#define V1_GYRO_H
+#ifndef BLACKBOX_GYRO_H
+#define BLACKBOX_GYRO_H
 
 #include <stdbool.h>
 #include "driver/i2c_master.h"
@@ -8,4 +8,4 @@
 bool imuSetup(i2c_master_bus_handle_t bus);
 bool imuRead(float *ax, float *ay, float *az, float *gx, float *gy, float *gz);
 
-#endif /* V1_GYRO_H */
+#endif /* BLACKBOX_GYRO_H */

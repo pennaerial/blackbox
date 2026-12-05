@@ -1,5 +1,5 @@
-#ifndef V1_BME680_H
-#define V1_BME680_H
+#ifndef BLACKBOX_BME680_H
+#define BLACKBOX_BME680_H
 
 #include <stdbool.h>
 #include "driver/i2c_master.h"
@@ -10,4 +10,4 @@ bool bmeSetup(i2c_master_bus_handle_t bus);
 // starts the next one, so call it less often than once per measurement time (a few ms).
 bool bmeRead(float *alt_m, float *press_hpa, float *temp_c, float *hum_pct);
 
-#endif /* V1_BME680_H */
+#endif /* BLACKBOX_BME680_H */

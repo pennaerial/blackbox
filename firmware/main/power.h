@@ -1,5 +1,5 @@
-#ifndef V1_POWER_H
-#define V1_POWER_H
+#ifndef BLACKBOX_POWER_H
+#define BLACKBOX_POWER_H
 
 #include <stdbool.h>
 
@@ -27,4 +27,4 @@ bool powerRead(int *voltage_mv, int *current_mv, int *voltage_raw, int *current_
 // The averages are of the pin signal in millivolts, like powerRead().
 bool powerReadAverage(float *voltage_mv, float *current_mv, int *voltage_raw, int *current_raw);
 
-#endif /* V1_POWER_H */
+#endif /* BLACKBOX_POWER_H */

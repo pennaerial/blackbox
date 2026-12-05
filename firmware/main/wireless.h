@@ -1,5 +1,5 @@
-#ifndef V1_WIRELESS_H
-#define V1_WIRELESS_H
+#ifndef BLACKBOX_WIRELESS_H
+#define BLACKBOX_WIRELESS_H
 
 #include <stddef.h>
 #include <stdint.h>
@@ -43,4 +43,4 @@ esp_err_t wirelessSendLine(const char *line);
 // timeout_ticks is in FreeRTOS ticks: use 0 to poll or pdMS_TO_TICKS(ms) to wait.
 int wirelessRead(uint8_t *buffer, size_t capacity, TickType_t timeout_ticks);
 
-#endif /* V1_WIRELESS_H */
+#endif /* BLACKBOX_WIRELESS_H */

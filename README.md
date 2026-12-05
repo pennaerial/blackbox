@@ -1,22 +1,46 @@
 # blackbox
-Design of black box and live telemetry system for micro and regular class plane in testing and competition use.
 
-See [the firmware guide](telem_v1/README.md) for the native ESP-IDF logger,
-device modules, preserved pin assignments, and ESP32 build instructions.
+Design of black box and live telemetry system for micro and regular class plane in testing and
+competition use.
 
-`ground_station/dashboard.py` is a laptop-side live dashboard for the logger's CSV lines.
-The logger does not log at power-on. At the field, join the logger's `blackbox` WiFi and
-run `uv run dashboard.py --wifi` from `ground_station/` to start logs, calibrate the IMU
-mounting and turn the WiFi off before flight (see the
-[firmware guide](telem_v1/README.md#field-setup-over-wifi)). Over USB serial, run
-`uv run dashboard.py` (or pass the port, e.g. `uv run dashboard.py COM5`).
-`uv run dashboard.py --replay log_007.csv` plays back an SD card log instead; copy
-logs into `ground_station/data/logs/` and calibration files into
-`ground_station/data/cal_files/`. Through the telemetry radio, pass the ground
-radio's port and its baud: `uv run dashboard.py COM7 --baud 57600`.
-`uv run radio_settings.py` reads the radio's settings without Mission Planner. The
-logger records raw sensor values. The dashboard applies the airspeed and battery
-calibration, so calibration changes go in `dashboard.py` and also apply to logs already
-recorded.
-The dashboard's `LOG_COLS` must match the CSV header in `telem_v1/main/sdcard.c` and the
-row format in `telem_v1/main/main.c`.
+An ESP32 logger records barometric altitude, airspeed, IMU and battery data to an SD card at a
+nominal 20 Hz, and streams the same rows to a laptop. A laptop dashboard shows them live,
+replays logs from the SD card, and does all the calibration.
+
+| | |
+|---|---|
+| [`firmware/`](firmware/README.md) | The ESP-IDF logger: modules, field setup, logging format, build. |
+| [`ground_station/`](ground_station/) | `dashboard.py`, the live and replay dashboard, and `radio_settings.py`. |
+| [`testing/flight/`](testing/flight/) | One folder per flight test day: `post-flight.md`, and the logs and IMU calibrations from the SD card in `data/`. |
+| [`records/`](records/) | One file per thing this project has settled. |
+
+## Status
+
+The logger has flown and logged every sensor ([Native ESP-IDF
+firmware](records/native-esp-idf.md)); in the [2026-11-21 flight
+test](testing/flight/2026-11-21/post-flight.md) the SD card was dislodged in a crash. The telemetry radio is written but not in use
+([Telemetry radio](records/telemetry-radio.md)). The battery voltage ratio has not been
+re-checked on the ESP32 ([Battery power calibration](records/battery-power-calibration.md)).
+
+## Ground station
+
+Run from `ground_station/`:
+
+| | |
+|---|---|
+| `uv run dashboard.py --wifi` | At the field, after joining the logger's `blackbox` WiFi: start logs, calibrate the IMU mounting and turn the WiFi off before flight ([field setup](firmware/README.md#field-setup-over-wifi)). |
+| `uv run dashboard.py` | Over USB serial, auto-detecting the port. Pass it to choose: `uv run dashboard.py COM5`. |
+| `uv run dashboard.py COM7 --baud 57600` | Through the telemetry radio: the ground radio's port and its baud. |
+| `uv run dashboard.py --replay log_team2_2.csv` | Play back an SD card log. A bare name is looked up in `testing/flight/<date>/data/`, newest day first; with no name it plays the newest log. Add `--cal plane2.txt` to draw the aircraft in its own axes. |
+| `uv run radio_settings.py` | Read the radio's settings without Mission Planner. |
+
+**After a test day, copy the SD card's files into `testing/flight/<date>/data/`** and write
+`post-flight.md` beside them ([Testing](../standards/testing.md)). The files carry no date —
+`t_ms` counts milliseconds since the logger booted — so the folder is the only record of the
+day. Rename a log whose flight is worth naming, such as `log_team2_2.csv`, so it is not lost
+among the `log_NNN.csv` files.
+
+The logger records raw sensor values and the dashboard applies the airspeed and battery
+calibration, so calibration changes go in `dashboard.py` and also apply to logs already recorded.
+Changing the CSV columns means changing three files together
+([Raw logging](records/raw-logging.md)).

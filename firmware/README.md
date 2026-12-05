@@ -89,9 +89,11 @@ accelerometer (g) and gyro (°/s) axes, and `r_imu_from_cg_cm`.
 
 ## Build
 
-In VS Code, the ESP-IDF extension builds the project folder it has selected: run **ESP-IDF:
-Pick a Workspace Folder**, choose `firmware`, then **ESP-IDF: Build Your Project** (Ctrl+E,
-then B on Windows).
+In VS Code, the ESP-IDF extension only builds a folder that is open in the window, so open
+[`blackbox.code-workspace`](../blackbox.code-workspace) with **File > Open Workspace from
+File**. It opens `penn-air` first, so agents still start at the workspace root, and adds
+`firmware` beside it. Run **ESP-IDF: Pick a Workspace Folder** and choose `firmware` once, then
+**ESP-IDF: Build Your Project** (Ctrl+E, then B on Windows).
 
 Keep installation paths and serial ports in personal VS Code **User** settings, not this
 repository's `.vscode/settings.json`. The ESP-IDF extension inherits `idf.currentSetup` and
